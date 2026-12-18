@@ -1,0 +1,253 @@
+.nf {
+  overflow-wrap: anywhere;
+}
+.nf .page-top {
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.nf-switch {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.nf-switch button {
+  padding: 0 13px;
+  font-size: 13px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.nf-switch button:hover {
+  background: var(--wash);
+}
+.nf-switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--card);
+}
+.nf .btn {
+  white-space: normal;
+  max-width: 100%;
+  padding-block: 6px;
+}
+.nf .line {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nf .line .actions {
+  margin-left: auto;
+}
+.nf .switch {
+  gap: 12px;
+}
+.nf .switch input {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.nf .nf-date {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 4px;
+}
+.nf .nf-date .btn {
+  font-size: 24px;
+  padding: 0;
+}
+.nf .nf-date input {
+  font-size: 14px;
+  max-width: 100%;
+  min-width: 0;
+  width: 145px;
+  padding: 6px;
+}
+.nf .number {
+  font-size: clamp(32px, 4.5vw, 50px);
+}
+.nf-energy {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.nf-energy span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.nf .nf-dashboard {
+  gap: 21px;
+}
+.nf-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.nf-macros > div {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.nf-macros strong {
+  font: 600 clamp(16px, 2vw, 24px)/1.25 var(--font-readout);
+  letter-spacing: -0.04em;
+}
+.nf-macros progress {
+  width: 100%;
+  margin: 6px 0 3px;
+}
+.nf-macros > div:nth-child(2) progress::-webkit-progress-value {
+  background: #268576;
+}
+.nf-macros > div:nth-child(3) progress::-webkit-progress-value {
+  background: #95703c;
+}
+.nf-meal {
+  padding: 12px 22px;
+}
+.nf-meal .line b {
+  font-size: 13px;
+  color: var(--muted);
+}
+.nf-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 6px 9px;
+}
+.nf-result {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  font-weight: 450;
+  gap: 4px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.nf-result:hover {
+  background: var(--wash);
+}
+.nf-result > * {
+  max-width: 100%;
+}
+.nf-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.nf-facts b {
+  color: var(--ink);
+}
+.nf-facts small {
+  width: 100%;
+  color: var(--accent);
+}
+.nf-inset {
+  background: var(--wash);
+  border-radius: 10px;
+  padding: 15px;
+  display: grid;
+  gap: 8px;
+}
+.nf details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.nf details summary {
+  padding: 12px 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 630;
+}
+.nf-week summary small {
+  display: block;
+  margin-top: 4px;
+}
+.nf details p {
+  margin-bottom: 10px;
+}
+.nf-credit {
+  margin-top: 24px;
+  text-align: center;
+}
+.nf button {
+  overflow-wrap: anywhere;
+}
+.nf video {
+  width: 100%;
+  max-height: 40vh;
+  border-radius: 12px;
+}
+.nf textarea {
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 13px/1.5 var(--font-readout);
+  padding: 10px;
+}
+.nf .actions .field.grow {
+  flex: 1 1 90px;
+}
+@media (max-width: 740px) {
+  .nf-switch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .nf-switch button {
+    padding: 0 3px;
+  }
+  .nf .page-top > div {
+    width: 100%;
+  }
+  .nf .nf-date {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .nf .nf-date input {
+    flex: 1;
+  }
+  .nf-macros {
+    gap: 10px;
+  }
+  .nf-meal {
+    padding: 10px 16px;
+  }
+  .nf .pair {
+    gap: 10px;
+  }
+  .nf .nf-dashboard {
+    gap: 15px;
+  }
+  .nf .field input,
+  .nf .field select {
+    font-size: 16px;
+  }
+  .nf .nf-result {
+    font-size: 14px;
+  }
+  .nf .actions {
+    gap: 6px;
+  }
+  .nf .btn {
+    padding-inline: 10px;
+  }
+  .nf .line > .nf-result.grow {
+    flex: 1;
+  }
+}

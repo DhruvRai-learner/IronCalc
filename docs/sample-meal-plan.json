@@ -1,0 +1,123 @@
+{
+  "format": "IronCalc meals",
+  "version": 1,
+  "name": "Seven sample lunches",
+  "id": "sample-lunch-v1",
+  "recipes": [
+    {
+      "id": "rice",
+      "name": "Dal and rice",
+      "yield": 2,
+      "unit": "serving",
+      "ingredients": [
+        {
+          "name": "Dal, cooked",
+          "amount": 400,
+          "unit": "g",
+          "basis": 100,
+          "values": {
+            "kcal": 145,
+            "protein": 8.6,
+            "carbs": 19.17,
+            "fat": 4.31
+          }
+        },
+        {
+          "name": "White rice, cooked",
+          "amount": 300,
+          "unit": "g",
+          "basis": 100,
+          "values": {
+            "kcal": 130,
+            "protein": 2.69,
+            "carbs": 28.17,
+            "fat": 0.28
+          }
+        }
+      ]
+    },
+    {
+      "id": "roti",
+      "name": "Roti with palak paneer",
+      "yield": 3,
+      "unit": "serving",
+      "ingredients": [
+        {
+          "name": "Roti",
+          "amount": 204,
+          "unit": "g",
+          "basis": 100,
+          "values": {
+            "kcal": 297,
+            "protein": 11.25,
+            "carbs": 46.36,
+            "fat": 7.45
+          }
+        },
+        {
+          "name": "Palak paneer",
+          "amount": 450,
+          "unit": "g",
+          "basis": 100,
+          "values": {
+            "kcal": 101,
+            "protein": 5.42,
+            "carbs": 4.28,
+            "fat": 7.02
+          }
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "lunch0",
+      "day": 1,
+      "meal": "Lunch",
+      "recipe": "rice",
+      "amount": 1
+    },
+    {
+      "id": "lunch1",
+      "day": 2,
+      "meal": "Lunch",
+      "recipe": "roti",
+      "amount": 1
+    },
+    {
+      "id": "lunch2",
+      "day": 3,
+      "meal": "Lunch",
+      "recipe": "rice",
+      "amount": 1
+    },
+    {
+      "id": "lunch3",
+      "day": 4,
+      "meal": "Lunch",
+      "recipe": "roti",
+      "amount": 1
+    },
+    {
+      "id": "lunch4",
+      "day": 5,
+      "meal": "Lunch",
+      "recipe": "rice",
+      "amount": 1
+    },
+    {
+      "id": "lunch5",
+      "day": 6,
+      "meal": "Lunch",
+      "recipe": "roti",
+      "amount": 1
+    },
+    {
+      "id": "lunch6",
+      "day": 7,
+      "meal": "Lunch",
+      "recipe": "rice",
+      "amount": 1
+    }
+  ]
+}
