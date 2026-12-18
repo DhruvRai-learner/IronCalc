@@ -1,0 +1,168 @@
+name: Android release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-verify'
+
+permissions: {}
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.created && !github.event.deleted && github.repository == 'DhruvRai-learner/IronCalc'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      version-code: ${{ steps.version.outputs.code }}
+      sha256: ${{ steps.assemble.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tag, version and main branch ancestry
+        id: version
+        shell: pwsh
+        run: |
+          $version = & ./android/release-version.ps1 -Tag $env:GITHUB_REF_NAME
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'Only tag commits already merged into main.' }
+          "code=$($version.Code)" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build and validate unsigned APK
+        id: assemble
+        shell: pwsh
+        run: |
+          $apk = Join-Path $env:RUNNER_TEMP 'IronCalc-unsigned.apk'
+          ./android/build.ps1 -Unsigned -ReleaseTag $env:GITHUB_REF_NAME -WorkDir "$env:RUNNER_TEMP/build" -OutputApk $apk
+          "sha256=$((Get-FileHash -LiteralPath $apk).Hash)" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-apk
+          path: ${{ runner.temp }}/IronCalc-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  sign:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 10
+    environment: android-release
+    permissions: {}
+    outputs:
+      sha256: ${{ steps.verify.outputs.sha256 }}
+    steps:
+      # This runner never checks out the tag or runs application build scripts.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-apk
+          path: ${{ runner.temp }}/input
+      - name: Check incoming APK identity and digest
+        shell: pwsh
+        env:
+          EXPECTED_HASH: ${{ needs.build.outputs.sha256 }}
+          VERSION_CODE: ${{ needs.build.outputs.version-code }}
+        run: |
+          $apk = "$env:RUNNER_TEMP/input/IronCalc-unsigned.apk"
+          if ((Get-FileHash -LiteralPath $apk).Hash -ne $env:EXPECTED_HASH) { throw 'Unexpected APK digest.' }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $tools = "$env:ANDROID_HOME/build-tools/36.0.0"
+          $info = & "$tools/aapt.exe" dump badging $apk
+          if ($LASTEXITCODE -ne 0 -or !$info[0].StartsWith("package: name='app.ironcalc.training' versionCode='$env:VERSION_CODE' versionName='$version'")) {
+            throw 'APK package or version mismatch.'
+          }
+      - name: Sign with the original IronCalc key
+        shell: pwsh
+        env:
+          KEYSTORE_B64: ${{ secrets.IRONCALC_KEYSTORE_B64 }}
+          IC_ANDROID_PASSWORD: ${{ secrets.IRONCALC_KEYSTORE_PASSWORD }}
+        run: |
+          if (!$env:KEYSTORE_B64 -or !$env:IC_ANDROID_PASSWORD) {
+            throw 'Configure the two signing secrets in the android-release environment. No APK will be published.'
+          }
+          $key = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString() + '.p12')
+          try {
+            [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:KEYSTORE_B64))
+            Remove-Item -LiteralPath Env:KEYSTORE_B64
+            $signer = "$env:ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar"
+            & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar $signer sign --ks $key --ks-key-alias ironcalc --ks-pass env:IC_ANDROID_PASSWORD --v4-signing-enabled false --out "$env:RUNNER_TEMP/IronCalc.apk" "$env:RUNNER_TEMP/input/IronCalc-unsigned.apk"
+            if ($LASTEXITCODE -ne 0) { throw 'APK signing failed.' }
+          } finally {
+            Remove-Item -LiteralPath Env:IC_ANDROID_PASSWORD -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Force }
+          }
+      - name: Require the published signing certificate and aligned APK
+        id: verify
+        shell: pwsh
+        run: |
+          $tools = "$env:ANDROID_HOME/build-tools/36.0.0"
+          $apk = "$env:RUNNER_TEMP/IronCalc.apk"
+          $expected = '5abad86c0536e0394bd43d04ab67f7ac6fd5a536c8ed2619bdea5304032f86f0'
+          $info = & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar "$tools/lib/apksigner.jar" verify --verbose --print-certs $apk
+          if ($LASTEXITCODE -ne 0 -or !($info -match '^Number of signers: 1$') -or !($info -match "^Signer #1 certificate SHA-256 digest: $expected$")) {
+            throw 'Invalid signature or unexpected signing certificate.'
+          }
+          & "$tools/zipalign.exe" -c -P 16 4 $apk
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid APK alignment.' }
+          $sha = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sha256=$sha" >> $env:GITHUB_OUTPUT
+          "Verified package, version, signing identity and alignment. SHA-256 $sha" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!endsWith(github.ref_name, '-verify')"
+        with:
+          name: signed-apk
+          path: ${{ runner.temp }}/IronCalc.apk
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    if: "!endsWith(github.ref_name, '-verify')"
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-apk
+      - name: Verify signed bytes and create a new GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HASH: ${{ needs.sign.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_HASH" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  IronCalc.apk\n' "$EXPECTED_HASH" > IronCalc.apk.sha256
+          sha256sum --check IronCalc.apk.sha256
+          remote=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+          [[ "$remote" == "$GITHUB_SHA" ]] || { echo "Tag target changed"; exit 1; }
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$latest" != "$tag" && "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)" == "$tag" ]] || { echo 'Choose a version newer than the current release.'; exit 1; }
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "IronCalc ${tag#v} for Android" \
+            --notes "Download IronCalc.apk on Android 8.0 or newer. Back up your log before updating. The signing certificate matches IronCalc 1.2.0. SHA-256: $EXPECTED_HASH" \
+            IronCalc.apk IronCalc.apk.sha256
+          digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | select(.name=="IronCalc.apk") | .digest')
+          [[ "$digest" == "sha256:$EXPECTED_HASH" ]] || { echo "Published hash mismatch"; exit 1; }

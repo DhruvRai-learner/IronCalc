@@ -4,3 +4,14 @@ dist/
 *.tsbuildinfo
 .env*
 .DS_Store
+# Android release credentials and local build artifacts
+private-signing/
+*.p12
+*.pfx
+*.dpapi
+*.jks
+*.keystore
+*.apk
+*.aab
+*.idsig
+local.properties

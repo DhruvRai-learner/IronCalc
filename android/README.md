@@ -32,6 +32,38 @@ The app requests Internet and camera permissions. Camera access is optional. And
 
 The Android build adds its own adapters during Vite compilation. It leaves the web build and deployed service unchanged. The release includes the unchanged [ZXing Core](https://github.com/zxing/zxing/tree/zxing-3.5.4) dependency, its [license](vendor/ZXING-LICENSE.txt) and the bundled fonts with their respective licenses.
 
+## Publish an Android release
+
+Push the release commit to `main` first. Then tag that commit with a new stable version such as `v1.2.1`. Use one tag per push. The following commands create a real release.
+
+```powershell
+git switch main
+git pull --ff-only
+git tag v1.2.1
+git push origin v1.2.1
+```
+
+The [Android release workflow](../.github/workflows/android-release.yml) runs only for newly created version tags. It checks that the commit belongs to the history of `main`, installs locked dependencies, typechecks, tests, builds and validates an unsigned APK. A separate runner signs the APK and checks the original certificate, package name, version and alignment. Only the publishing job can write releases. It checks the signed bytes before creating a release with **IronCalc.apk** and **IronCalc.apk.sha256**, then compares the uploaded digest with the signed artifact.
+
+The workflow accepts three numeric components with no leading zeros. It sets the version in a temporary manifest, leaving the tracked manifest unchanged. The Android code is `major × 1000000 + minor × 1000 + patch`. Major is at most 2099. Minor and patch are at most 999 each. For example, `v1.2.1` produces version `1.2.1` and code `1002001`. Choose a newer version than the current stable release. Keep the original local signing files for future updates.
+
+### Signing environment
+
+The repository must have an [Actions environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `android-release` with a selected **tag** policy of `v*.*.*` and no branch policies. Limit tag creation to trusted maintainers. Inspect the workflow before tagging because a tag can carry changes to its own signing job.
+
+An authorized maintainer must provision two environment secrets directly in GitHub using the original signing credentials.
+
+| Secret | Required value |
+| --- | --- |
+| `IRONCALC_KEYSTORE_B64` | Single-line Base64 of the original PKCS#12 keystore containing the `ironcalc` alias |
+| `IRONCALC_KEYSTORE_PASSWORD` | Original keystore password, also used by the key |
+
+The local `.dpapi` file contains a Windows-protected credential and cannot serve as the password on the runner. Keep both secrets out of Git, logs and support messages. GitHub supports [local encryption with its CLI](https://cli.github.com/manual/gh_secret_set). The release job fails closed on missing credentials or a mismatched signing certificate. If a run fails before publication, correct the problem and rerun failed jobs in Actions while the tag and build artifacts exist. Do not move a published version tag.
+
+### Test without publishing
+
+Use a new tag ending in `-verify`, for example `v1.2.1-verify`. Push it to test the build and signing jobs. This suffix always skips uploading the signed APK and creating a release. After checking the [workflow run](https://github.com/DhruvRai-learner/IronCalc/actions/workflows/android-release.yml), remove the temporary tag from the remote and local checkout. Use `-ReleaseTag v1.2.1-verify` with the local build command below to test the same version locally. Use a scratch output path for verification builds.
+
 ## Rebuild
 
 Use PowerShell 7 on Windows, Node 24, a JDK with javac, jar and keytool (JDK 17 recommended), Android SDK Platform 36 and Build Tools 36.0.0. From the source root containing package.json, set ANDROID_HOME to the SDK root and run the following.
