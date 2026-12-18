@@ -9,7 +9,7 @@ IronCalc is an offline workout and nutrition tracker for Android and the web. Pl
 <p align="center">
   <a href="docs/screenshots/timer-375.png"><img src="docs/screenshots/timer-375.png" width="31%" alt="Rest timer set to 90 seconds with chime and Keep Screen Awake controls"></a>
   <a href="docs/screenshots/exercise-library-375-dark.png"><img src="docs/screenshots/exercise-library-375-dark.png" width="31%" alt="Dark mode exercise library with muscle and equipment filters and illustrated results"></a>
-  <a href="docs/screenshots/diary-375.png"><img src="docs/screenshots/diary-375.png" width="31%" alt="Food diary showing daily calories, protein, carbs and fat against targets"></a>
+  <a href="docs/screenshots/diary-375.png"><img src="docs/screenshots/diary-375.png" width="30.78%" alt="Food diary showing daily calories, protein, carbs and fat against targets"></a>
 </p>
 
 <details>
@@ -41,7 +41,7 @@ IronCalc is an offline workout and nutrition tracker for Android and the web. Pl
 
 In **Workout → Exercise library**, choose a movement and tap **Play demo**. You can also open a demo from the illustration on a workout card.
 
-| Back squat | One-arm dumbbell row | Push-up |
+| Back squat | One-arm row | Push-up |
 | :---: | :---: | :---: |
 | <picture><source media="(prefers-reduced-motion: reduce)" srcset="public/exercises/back-squat.png"><img src="public/exercises/back-squat.gif" alt="Barbell back squat"></picture> | <picture><source media="(prefers-reduced-motion: reduce)" srcset="public/exercises/one-arm-dumbbell-row.png"><img src="public/exercises/one-arm-dumbbell-row.gif" alt="One-arm row with a dumbbell and bench"></picture> | <picture><source media="(prefers-reduced-motion: reduce)" srcset="public/exercises/push-up.png"><img src="public/exercises/push-up.gif" alt="Bodyweight push-up"></picture> |
 
