@@ -1,18 +1,58 @@
 # IronCalc
 
-Plan workouts, record sets, track meals and review four weeks of nutrition and weight history on one device. IronCalc stores its log in the browser. The workout tools, food diary and coaching guides work offline after the first successful load. Online food lookup is optional. No sign-in is required.
+IronCalc is an offline workout and nutrition tracker for Android and the web. Plan a session, see which plates to load, log each set and track meals on the same device. No account required.
+
+**[Open the web app](https://ironcalc-iota.vercel.app/)** · **[Download the latest Android APK](https://github.com/DhruvRai-learner/IronCalc/releases/latest/download/IronCalc.apk)** · [Installation guide](android/README.md#install-on-your-phone) · [Run locally](#run-locally)
+
+## App previews
+
+<p align="center">
+  <a href="docs/screenshots/timer-375.png"><img src="docs/screenshots/timer-375.png" width="31%" alt="Rest timer set to 90 seconds with chime and Keep Screen Awake controls"></a>
+  <a href="docs/screenshots/exercise-library-375-dark.png"><img src="docs/screenshots/exercise-library-375-dark.png" width="31%" alt="Dark mode exercise library with muscle and equipment filters and illustrated results"></a>
+  <a href="docs/screenshots/diary-375.png"><img src="docs/screenshots/diary-375.png" width="31%" alt="Food diary showing daily calories, protein, carbs and fat against targets"></a>
+</p>
+
+<details>
+<summary>Desktop previews · Load calculator and weekly check-in</summary>
+
+**Load calculator** · An 82.5 kg bench press for eight reps gives an estimated one-rep max of 104.5 kg. For six reps, the nearest available load is 87.5 kg.
+
+![Barbell loader showing a 20 kg bar with 25, 5, 2.5 and 1.25 kg plates on each side](docs/screenshots/load-1280.png)
+
+**Weekly check-in** · Review four weeks of food logs alongside your weigh-in trend before deciding whether to change a target.
+
+![Four complete tracking weeks and a graph of nine weigh-ins over 28 days](docs/screenshots/check-in-1280.png)
+
+</details>
+
+## Features
+
+| Tool | What you can do |
+| --- | --- |
+| [Workout log](#log-your-first-set) | Generate a session for your equipment, goal and time. Record weight, completed reps, effort and notes for each set. Start a rest timer between sets. |
+| [Exercise library](#exercise-demos) | Search 111 exercises by name and combine muscle and equipment filters. Compare two poses or play a looping demo offline. |
+| Load calculator | Estimate a one-rep max, plan warm-up sets and see the plates to put on each side of the bar in kg or lb. |
+| [Progress and records](#how-records-work) | Compare planned and completed reps, review volume by muscle and track automatic personal records. Bodyweight and high-rep sets have separate rep records. |
+| [Food diary](#use-nutrition) | Search 12,827 local foods, scan a barcode or enter a label. Save recipes, weigh cooked batches and log leftovers by portion. |
+| Weekly check-in | Review four full weeks of food logs and weigh-ins. Accept, edit or decline suggested targets in Guided mode. |
+| [Backup and restore](#keep-your-history-safe) | Download your log as JSON, preview duplicates and resolve conflicts before merging a backup. |
+
+## Exercise demos
+
+In **Workout → Exercise library**, choose a movement and tap **Play demo**. You can also open a demo from the illustration on a workout card.
+
+| Back squat | One-arm dumbbell row | Push-up |
+| :---: | :---: | :---: |
+| <picture><source media="(prefers-reduced-motion: reduce)" srcset="public/exercises/back-squat.png"><img src="public/exercises/back-squat.gif" alt="Barbell back squat"></picture> | <picture><source media="(prefers-reduced-motion: reduce)" srcset="public/exercises/one-arm-dumbbell-row.png"><img src="public/exercises/one-arm-dumbbell-row.gif" alt="One-arm row with a dumbbell and bench"></picture> | <picture><source media="(prefers-reduced-motion: reduce)" srcset="public/exercises/push-up.png"><img src="public/exercises/push-up.gif" alt="Bodyweight push-up"></picture> |
+
+[Browse the illustrations](public/exercises/) · [Download all 111 exercises as SVG, PNG and GIF](https://github.com/DhruvRai-learner/IronCalc/releases/download/v1.2.0/IronCalc-exercises.zip)
 
 ## Open the app
 
-If the preview is already running, open [IronCalc](http://127.0.0.1:4173/) in the browser you plan to use for training. Otherwise, extract the ZIP and open PowerShell in the **IronCalc** folder that contains `package.json`. Use Node.js 24 or later with npm.
+- **Android 8.0 or newer** · Install the [signed APK](https://github.com/DhruvRai-learner/IronCalc/releases/latest). It includes the exercise demos, food catalog and barcode scanner. Looking up an unfamiliar barcode requires internet access.
+- **Web** · Open [IronCalc](https://ironcalc-iota.vercel.app/) online once and wait for **Settings → Ready offline**. You can then use the workout tools, diary and guides without a connection.
 
-```powershell
-npm.cmd ci
-npm.cmd run build
-npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort
-```
-
-Keep that terminal open while using the preview. The first install downloads dependencies. Subsequent starts only need the preview command if the build is unchanged. Use the same address and browser profile each time. Changing the port, host, profile or browser opens a different local log.
+The Android app and browser keep separate logs. To move your history between them, [export a backup and restore it](#keep-your-history-safe) on the other device.
 
 ## Log your first set
 
@@ -57,6 +97,20 @@ Version 2 backups include nutrition. Version 1 workout backups leave nutrition i
 If a save fails, keep the draft open and select **Retry** after addressing available storage. If another window saved a newer revision, note any unsaved input, reload and reapply the change in one window.
 
 ## Development and hosting
+
+### Run locally
+
+Use Node.js 24 or later with npm. From the repository root, run the following in PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+Open [the local preview](http://127.0.0.1:4173/) and keep the terminal open. Subsequent starts only need the preview command if the build is unchanged. Use the same address and browser profile each time. Changing the port, host, profile or browser opens a different local log.
+
+### Commands
 
 | Command | Purpose |
 | --- | --- |
